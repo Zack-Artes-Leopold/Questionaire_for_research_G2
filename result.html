@@ -127,7 +127,7 @@
 
         <p>
           <span>Score:</span>
-          <strong id="quiz1Score">0/10</strong>
+          <strong id="quiz1Score">0/4</strong>
         </p>
 
         <p>
@@ -137,7 +137,7 @@
 
         <p>
           <span>Questions Answered:</span>
-          <strong id="quiz1Answered">0/10</strong>
+          <strong id="quiz1Answered">0/4</strong>
         </p>
 
         <p>
@@ -152,7 +152,7 @@
 
         <p>
           <span>Score:</span>
-          <strong id="quiz2Score">0/10</strong>
+          <strong id="quiz2Score">0/4</strong>
         </p>
 
         <p>
@@ -162,7 +162,7 @@
 
         <p>
           <span>Questions Answered:</span>
-          <strong id="quiz2Answered">0/10</strong>
+          <strong id="quiz2Answered">0/4</strong>
         </p>
 
         <p>
@@ -186,7 +186,7 @@
 
         <p>
           Total Questions Answered:
-          <strong id="totalAnswered">0/20</strong>
+          <strong id="totalAnswered">0/8</strong>
         </p>
 
         <p>
@@ -236,13 +236,13 @@
 
       // QUESTIONNAIRE 1
       document.getElementById("quiz1Score").textContent =
-        quiz1.score + "/10";
+        quiz1.score + "/4";
 
       document.getElementById("quiz1Percentage").textContent =
         quiz1.percentage + "%";
 
       document.getElementById("quiz1Answered").textContent =
-        quiz1.answered + "/10";
+        quiz1.answered + "/4";
 
       document.getElementById("quiz1Time").textContent =
         quiz1.totalSeconds + " seconds";
@@ -250,13 +250,13 @@
 
       // QUESTIONNAIRE 2
       document.getElementById("quiz2Score").textContent =
-        quiz2.score + "/10";
+        quiz2.score + "/4";
 
       document.getElementById("quiz2Percentage").textContent =
         quiz2.percentage + "%";
 
       document.getElementById("quiz2Answered").textContent =
-        quiz2.answered + "/10";
+        quiz2.answered + "/4";
 
       document.getElementById("quiz2Time").textContent =
         quiz2.totalSeconds + " seconds";
@@ -285,7 +285,7 @@
         overallPercentage + "%";
 
       document.getElementById("totalAnswered").textContent =
-        totalAnswered + "/20";
+        totalAnswered + "/8";
 
       document.getElementById("totalTime").textContent =
         totalTime + " seconds";

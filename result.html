@@ -176,7 +176,7 @@
         <h2>Overall Results</h2>
 
         <div class="total-score" id="totalScore">
-          0/20
+          0/8
         </div>
 
         <p>
@@ -265,7 +265,7 @@
       // CALCULATE COMBINED RESULTS
       const totalScore = quiz1.score + quiz2.score;
 
-      const totalQuestions = 20;
+      const totalQuestions = 8;
 
       const overallPercentage =
         (totalScore / totalQuestions) * 100;
@@ -279,7 +279,7 @@
 
       // DISPLAY COMBINED RESULTS
       document.getElementById("totalScore").textContent =
-        totalScore + "/20";
+        totalScore + "/8";
 
       document.getElementById("overallPercentage").textContent =
         overallPercentage + "%";

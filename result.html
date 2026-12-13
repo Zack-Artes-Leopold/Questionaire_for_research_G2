@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Final Quiz Results</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 650px;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+    }
+
+    .result-card {
+      background: #f5f5f5;
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 10px;
+    }
+
+    .result-card h2 {
+      margin-top: 0;
+    }
+
+    .result-card p {
+      font-size: 17px;
+      color: #444;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .total-card {
+      background: #e9edff;
+      padding: 22px;
+      border-radius: 10px;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .total-score {
+      font-size: 42px;
+      font-weight: bold;
+      color: #5265c5;
+      margin: 10px 0;
+    }
+
+    .total-card p {
+      font-size: 18px;
+      color: #333;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #667eea;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #5265c5;
+    }
+
+    .error {
+      text-align: center;
+      color: #d62828;
+      font-weight: bold;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>Final Results</h1>
+
+    <p class="subtitle">
+      Congratulations on completing both questionnaires!
+    </p>
+
+    <div id="results">
+
+      <!-- QUESTIONNAIRE 1 RESULTS -->
+      <div class="result-card">
+        <h2>Questionnaire 1 Results</h2>
+
+        <p>
+          <span>Score:</span>
+          <strong id="quiz1Score">0/10</strong>
+        </p>
+
+        <p>
+          <span>Percentage:</span>
+          <strong id="quiz1Percentage">0%</strong>
+        </p>
+
+        <p>
+          <span>Questions Answered:</span>
+          <strong id="quiz1Answered">0/10</strong>
+        </p>
+
+        <p>
+          <span>Time Used:</span>
+          <strong id="quiz1Time">0 seconds</strong>
+        </p>
+      </div>
+
+      <!-- QUESTIONNAIRE 2 RESULTS -->
+      <div class="result-card">
+        <h2>Questionnaire 2 Results</h2>
+
+        <p>
+          <span>Score:</span>
+          <strong id="quiz2Score">0/10</strong>
+        </p>
+
+        <p>
+          <span>Percentage:</span>
+          <strong id="quiz2Percentage">0%</strong>
+        </p>
+
+        <p>
+          <span>Questions Answered:</span>
+          <strong id="quiz2Answered">0/10</strong>
+        </p>
+
+        <p>
+          <span>Time Used:</span>
+          <strong id="quiz2Time">0 seconds</strong>
+        </p>
+      </div>
+
+      <!-- COMBINED RESULTS -->
+      <div class="total-card">
+        <h2>Overall Results</h2>
+
+        <div class="total-score" id="totalScore">
+          0/20
+        </div>
+
+        <p>
+          Overall Percentage:
+          <strong id="overallPercentage">0%</strong>
+        </p>
+
+        <p>
+          Total Questions Answered:
+          <strong id="totalAnswered">0/20</strong>
+        </p>
+
+        <p>
+          Total Time Used:
+          <strong id="totalTime">0 seconds</strong>
+        </p>
+      </div>
+
+      <button onclick="restartQuizzes()">
+        Take Questionnaires Again
+      </button>
+
+      <button onclick="goHome()">
+        Return to Main Page
+      </button>
+
+    </div>
+
+    <p id="errorMessage" class="error hidden">
+      Results are incomplete. Please complete both questionnaires first.
+    </p>
+
+  </div>
+
+  <script>
+
+    function displayResults() {
+
+      // GET SAVED RESULTS
+      const quiz1 = JSON.parse(
+        sessionStorage.getItem("quiz1Results") || "null"
+      );
+
+      const quiz2 = JSON.parse(
+        sessionStorage.getItem("quiz2Results") || "null"
+      );
+
+      // CHECK IF BOTH QUESTIONNAIRES ARE COMPLETED
+      if (!quiz1 || !quiz2) {
+
+        document.getElementById("results").classList.add("hidden");
+
+        document.getElementById("errorMessage").classList.remove("hidden");
+
+        return;
+      }
+
+      // QUESTIONNAIRE 1
+      document.getElementById("quiz1Score").textContent =
+        quiz1.score + "/10";
+
+      document.getElementById("quiz1Percentage").textContent =
+        quiz1.percentage + "%";
+
+      document.getElementById("quiz1Answered").textContent =
+        quiz1.answered + "/10";
+
+      document.getElementById("quiz1Time").textContent =
+        quiz1.totalSeconds + " seconds";
+
+
+      // QUESTIONNAIRE 2
+      document.getElementById("quiz2Score").textContent =
+        quiz2.score + "/10";
+
+      document.getElementById("quiz2Percentage").textContent =
+        quiz2.percentage + "%";
+
+      document.getElementById("quiz2Answered").textContent =
+        quiz2.answered + "/10";
+
+      document.getElementById("quiz2Time").textContent =
+        quiz2.totalSeconds + " seconds";
+
+
+      // CALCULATE COMBINED RESULTS
+      const totalScore = quiz1.score + quiz2.score;
+
+      const totalQuestions = 20;
+
+      const overallPercentage =
+        (totalScore / totalQuestions) * 100;
+
+      const totalAnswered =
+        quiz1.answered + quiz2.answered;
+
+      const totalTime =
+        quiz1.totalSeconds + quiz2.totalSeconds;
+
+
+      // DISPLAY COMBINED RESULTS
+      document.getElementById("totalScore").textContent =
+        totalScore + "/20";
+
+      document.getElementById("overallPercentage").textContent =
+        overallPercentage + "%";
+
+      document.getElementById("totalAnswered").textContent =
+        totalAnswered + "/20";
+
+      document.getElementById("totalTime").textContent =
+        totalTime + " seconds";
+
+    }
+
+
+    // RESTART BOTH QUESTIONNAIRES
+    function restartQuizzes() {
+
+      sessionStorage.removeItem("quiz1Results");
+
+      sessionStorage.removeItem("quiz2Results");
+
+      window.location.href = "questionnaires.html";
+
+    }
+
+
+    // RETURN TO MAIN PAGE
+    function goHome() {
+
+      window.location.href = "index.html";
+
+    }
+
+
+    // DISPLAY RESULTS WHEN PAGE LOADS
+    displayResults();
+
+  </script>
+
+</body>
+</html>

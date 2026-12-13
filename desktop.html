@@ -1,0 +1,1063 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Virtual Desktop</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(135deg, #172554, #2563eb, #60a5fa);
+  color: white;
+  user-select: none;
+}
+
+/* DESKTOP */
+
+#desktop {
+  height: calc(100vh - 48px);
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 95px);
+  grid-auto-rows: 105px;
+  align-content: start;
+  gap: 12px;
+  position: relative;
+}
+
+.desktop-item {
+  width: 90px;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: grab;
+  text-align: center;
+  padding: 5px;
+}
+
+.desktop-item:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+.desktop-item.selected {
+  background: rgba(255,255,255,0.25);
+  border-color: rgba(255,255,255,0.5);
+}
+
+.desktop-item.dragging {
+  opacity: 0.4;
+}
+
+.desktop-item .emoji {
+  font-size: 38px;
+  margin-bottom: 7px;
+}
+
+.desktop-item .name {
+  font-size: 12px;
+  max-width: 85px;
+  overflow-wrap: anywhere;
+  text-shadow: 1px 1px 3px #000;
+}
+
+/* TASKBAR */
+
+#taskbar {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  height: 48px;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  gap: 15px;
+  z-index: 20;
+}
+
+#startButton {
+  background: #2563eb;
+  border: none;
+  color: white;
+  padding: 9px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#clock {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+/* TOOLBAR */
+
+#toolbar {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  display: flex;
+  gap: 7px;
+  z-index: 5;
+}
+
+.tool-button {
+  background: rgba(15,23,42,0.8);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.tool-button:hover {
+  background: #2563eb;
+}
+
+/* WINDOW */
+
+.window {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(750px, 92vw);
+  height: min(520px, 70vh);
+  background: #f8fafc;
+  color: #1e293b;
+  border-radius: 10px;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.window-header {
+  background: #1e3a8a;
+  color: white;
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: move;
+}
+
+.window-header button {
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.window-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  gap: 8px;
+  background: #e2e8f0;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.window-toolbar button {
+  border: none;
+  background: white;
+  padding: 7px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.window-toolbar button:hover {
+  background: #bfdbfe;
+}
+
+#breadcrumb {
+  font-size: 13px;
+  margin-left: auto;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#fileArea {
+  flex: 1;
+  padding: 15px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 90px);
+  grid-auto-rows: 100px;
+  gap: 10px;
+  align-content: start;
+  overflow: auto;
+}
+
+#fileArea .desktop-item {
+  color: #1e293b;
+  text-shadow: none;
+}
+
+#fileArea .desktop-item .name {
+  text-shadow: none;
+}
+
+#fileArea .desktop-item:hover {
+  background: #dbeafe;
+}
+
+#fileArea .desktop-item.selected {
+  background: #bfdbfe;
+  border-color: #3b82f6;
+}
+
+#fileArea .desktop-item.drag-over {
+  background: #93c5fd;
+  border-color: #2563eb;
+}
+
+#fileArea .desktop-item .name {
+  overflow-wrap: anywhere;
+}
+
+#emptyMessage {
+  grid-column: 1 / -1;
+  color: #64748b;
+  text-align: center;
+  padding: 50px 10px;
+}
+
+/* TEXT EDITOR */
+
+#editor {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: #f8fafc;
+  color: #1e293b;
+  flex-direction: column;
+  z-index: 15;
+}
+
+#editor textarea {
+  flex: 1;
+  resize: none;
+  border: none;
+  outline: none;
+  padding: 15px;
+  font-size: 15px;
+  user-select: text;
+  background: white;
+  color: #1e293b;
+}
+
+#editor button {
+  border: none;
+  padding: 10px 15px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+/* CONTEXT MENU */
+
+#contextMenu {
+  position: fixed;
+  display: none;
+  background: white;
+  color: #1e293b;
+  width: 155px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+  border-radius: 6px;
+  padding: 5px;
+  z-index: 50;
+}
+
+#contextMenu button {
+  width: 100%;
+  padding: 9px;
+  border: none;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+#contextMenu button:hover {
+  background: #dbeafe;
+}
+
+#status {
+  position: fixed;
+  bottom: 58px;
+  left: 15px;
+  background: rgba(15,23,42,0.85);
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 30;
+}
+
+@media(max-width: 500px) {
+  #toolbar {
+    top: 8px;
+    right: 8px;
+  }
+
+  .tool-button {
+    padding: 7px;
+    font-size: 11px;
+  }
+
+  .window {
+    top: 15%;
+    height: 68vh;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- DESKTOP TOOLBAR -->
+<div id="toolbar">
+  <button class="tool-button" onclick="createFolder()">
+    + Folder
+  </button>
+
+  <button class="tool-button" onclick="createFile()">
+    + File
+  </button>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop"></div>
+
+<!-- FILE EXPLORER WINDOW -->
+<div class="window" id="explorer">
+
+  <div class="window-header" id="windowHeader">
+    <span id="windowTitle">File Explorer</span>
+    <button onclick="closeExplorer()">×</button>
+  </div>
+
+  <div class="window-toolbar">
+    <button onclick="goBack()">← Back</button>
+    <button onclick="createFolder()">+ Folder</button>
+    <button onclick="createFile()">+ File</button>
+    <span id="breadcrumb">Desktop</span>
+  </div>
+
+  <div id="fileArea"></div>
+</div>
+
+<!-- TEXT EDITOR -->
+<div id="editor">
+  <div class="window-header">
+    <span id="editorTitle">Text Editor</span>
+    <button onclick="closeEditor()">×</button>
+  </div>
+
+  <textarea id="editorContent"
+    placeholder="Write something here..."></textarea>
+
+  <div style="padding:10px;background:#e2e8f0;">
+    <button onclick="saveEditor()">Save File</button>
+    <button onclick="closeEditor()"
+      style="background:#64748b;margin-left:5px;">
+      Cancel
+    </button>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="contextMenu">
+  <button onclick="openSelected()">Open</button>
+  <button onclick="renameSelected()">Rename</button>
+  <button onclick="deleteSelected()">Delete</button>
+</div>
+
+<!-- STATUS -->
+<div id="status"></div>
+
+<!-- TASKBAR -->
+<div id="taskbar">
+  <button id="startButton" onclick="toggleExplorer()">
+    🪟 Start
+  </button>
+
+  <span>My Virtual Desktop</span>
+
+  <span id="clock"></span>
+</div>
+
+<script>
+
+/* DATA STRUCTURE */
+
+const STORAGE_KEY = "virtualDesktopData";
+
+function createDefaultData() {
+  return {
+    id: "root",
+    name: "Desktop",
+    type: "folder",
+    children: [
+      {
+        id: makeId(),
+        name: "Documents",
+        type: "folder",
+        children: []
+      },
+      {
+        id: makeId(),
+        name: "Pictures",
+        type: "folder",
+        children: []
+      },
+      {
+        id: makeId(),
+        name: "Projects",
+        type: "folder",
+        children: []
+      },
+      {
+        id: makeId(),
+        name: "Welcome.txt",
+        type: "file",
+        content: "Welcome to your virtual desktop!"
+      }
+    ]
+  };
+}
+
+function makeId() {
+  return "item-" + Date.now() + "-" +
+    Math.random().toString(36).slice(2, 8);
+}
+
+let root;
+
+try {
+  root = JSON.parse(localStorage.getItem(STORAGE_KEY)) ||
+    createDefaultData();
+} catch (error) {
+  root = createDefaultData();
+}
+
+let currentFolderId = "root";
+let selectedId = null;
+let editingId = null;
+let dragId = null;
+let contextTarget = null;
+let previousFolders = [];
+
+/* STORAGE */
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(root));
+}
+
+/* FIND ITEMS */
+
+function findItem(id, folder = root) {
+  if (folder.id === id) return folder;
+
+  if (folder.type === "folder") {
+    for (const child of folder.children) {
+      const found = findItem(id, child);
+      if (found) return found;
+    }
+  }
+
+  return null;
+}
+
+function findParent(id, folder = root) {
+  if (!folder || folder.type !== "folder") return null;
+
+  for (const child of folder.children) {
+    if (child.id === id) return folder;
+
+    if (child.type === "folder") {
+      const found = findParent(id, child);
+      if (found) return found;
+    }
+  }
+
+  return null;
+}
+
+function getCurrentFolder() {
+  return findItem(currentFolderId);
+}
+
+/* ICONS */
+
+function getIcon(item) {
+  if (item.type === "folder") return "📁";
+
+  const extension = item.name.split(".").pop().toLowerCase();
+
+  if (extension === "txt") return "📄";
+  if (extension === "png" || extension === "jpg") return "🖼️";
+  if (extension === "pdf") return "📕";
+  if (extension === "html") return "🌐";
+  if (extension === "js") return "📜";
+
+  return "📄";
+}
+
+/* RENDER DESKTOP */
+
+function renderDesktop() {
+  const desktop = document.getElementById("desktop");
+  desktop.innerHTML = "";
+
+  root.children.forEach(item => {
+    desktop.appendChild(createItemElement(item, true));
+  });
+}
+
+/* RENDER FILE EXPLORER */
+
+function renderExplorer() {
+  const area = document.getElementById("fileArea");
+  const folder = getCurrentFolder();
+
+  if (!folder || folder.type !== "folder") return;
+
+  area.innerHTML = "";
+
+  document.getElementById("windowTitle").textContent =
+    folder.name;
+
+  document.getElementById("breadcrumb").textContent =
+    getPath(folder.id);
+
+  if (folder.children.length === 0) {
+    const message = document.createElement("div");
+    message.id = "emptyMessage";
+    message.textContent = "This folder is empty. Add or move files here.";
+    area.appendChild(message);
+  }
+
+  folder.children.forEach(item => {
+    area.appendChild(createItemElement(item, false));
+  });
+}
+
+/* CREATE FILE ELEMENT */
+
+function createItemElement(item, isDesktop) {
+  const element = document.createElement("div");
+
+  element.className = "desktop-item";
+  element.draggable = true;
+  element.dataset.id = item.id;
+
+  if (selectedId === item.id) {
+    element.classList.add("selected");
+  }
+
+  const emoji = document.createElement("div");
+  emoji.className = "emoji";
+  emoji.textContent = getIcon(item);
+
+  const name = document.createElement("div");
+  name.className = "name";
+  name.textContent = item.name;
+
+  element.appendChild(emoji);
+  element.appendChild(name);
+
+  element.addEventListener("click", event => {
+    event.stopPropagation();
+    selectedId = item.id;
+    hideContextMenu();
+
+    document.querySelectorAll(".desktop-item")
+      .forEach(el => el.classList.remove("selected"));
+
+    element.classList.add("selected");
+  });
+
+  element.addEventListener("dblclick", event => {
+    event.stopPropagation();
+    openItem(item);
+  });
+
+  element.addEventListener("contextmenu", event => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    selectedId = item.id;
+    showContextMenu(event.clientX, event.clientY, item);
+  });
+
+  /* DRAG START */
+
+  element.addEventListener("dragstart", event => {
+    dragId = item.id;
+    element.classList.add("dragging");
+
+    event.dataTransfer.setData("text/plain", item.id);
+    event.dataTransfer.effectAllowed = "move";
+  });
+
+  element.addEventListener("dragend", () => {
+    dragId = null;
+    element.classList.remove("dragging");
+
+    document.querySelectorAll(".drag-over")
+      .forEach(el => el.classList.remove("drag-over"));
+  });
+
+  /* DROP INTO FOLDER */
+
+  element.addEventListener("dragover", event => {
+    if (item.type !== "folder" || !dragId ||
+        dragId === item.id) return;
+
+    event.preventDefault();
+    element.classList.add("drag-over");
+  });
+
+  element.addEventListener("dragleave", () => {
+    element.classList.remove("drag-over");
+  });
+
+  element.addEventListener("drop", event => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    element.classList.remove("drag-over");
+
+    const movingId =
+      event.dataTransfer.getData("text/plain") || dragId;
+
+    if (item.type === "folder") {
+      moveItem(movingId, item.id);
+    }
+  });
+
+  return element;
+}
+
+/* DROP INTO EMPTY FOLDER AREA OR DESKTOP */
+
+document.getElementById("fileArea").addEventListener(
+  "dragover", event => event.preventDefault()
+);
+
+document.getElementById("fileArea").addEventListener(
+  "drop", event => {
+    event.preventDefault();
+
+    if (event.target.closest(".desktop-item")) return;
+
+    const movingId =
+      event.dataTransfer.getData("text/plain") || dragId;
+
+    moveItem(movingId, currentFolderId);
+  }
+);
+
+document.getElementById("desktop").addEventListener(
+  "dragover", event => event.preventDefault()
+);
+
+document.getElementById("desktop").addEventListener(
+  "drop", event => {
+    event.preventDefault();
+
+    if (event.target.closest(".desktop-item")) return;
+
+    const movingId =
+      event.dataTransfer.getData("text/plain") || dragId;
+
+    moveItem(movingId, "root");
+  }
+);
+
+/* MOVE FILES */
+
+function moveItem(itemId, destinationId) {
+  if (!itemId || itemId === "root") return;
+
+  const item = findItem(itemId);
+  const destination = findItem(destinationId);
+
+  if (!item || !destination ||
+      destination.type !== "folder") return;
+
+  if (itemId === destinationId) return;
+
+  // Prevent moving a folder into itself or its descendants.
+  if (item.type === "folder" &&
+      findItem(destinationId, item)) {
+    showStatus("A folder cannot be moved into itself.");
+    return;
+  }
+
+  const parent = findParent(itemId);
+
+  if (!parent) return;
+
+  if (parent.id === destinationId) return;
+
+  parent.children = parent.children.filter(
+    child => child.id !== itemId
+  );
+
+  destination.children.push(item);
+
+  selectedId = itemId;
+
+  saveData();
+  renderAll();
+
+  showStatus(item.name + " moved to " + destination.name);
+}
+
+/* OPEN ITEMS */
+
+function openItem(item) {
+  if (item.type === "folder") {
+    currentFolderId = item.id;
+    openExplorer();
+    return;
+  }
+
+  openEditor(item);
+}
+
+/* EXPLORER */
+
+function openExplorer() {
+  document.getElementById("explorer").style.display = "flex";
+  renderExplorer();
+}
+
+function closeExplorer() {
+  document.getElementById("explorer").style.display = "none";
+}
+
+function toggleExplorer() {
+  const explorer = document.getElementById("explorer");
+
+  if (explorer.style.display === "flex") {
+    closeExplorer();
+  } else {
+    currentFolderId = "root";
+    openExplorer();
+  }
+}
+
+function goBack() {
+  if (currentFolderId === "root") return;
+
+  const parent = findParent(currentFolderId);
+
+  currentFolderId = parent ? parent.id : "root";
+
+  renderExplorer();
+}
+
+/* PATH */
+
+function getPath(id) {
+  if (id === "root") return "Desktop";
+
+  const parts = [];
+  let current = findItem(id);
+
+  while (current && current.id !== "root") {
+    parts.unshift(current.name);
+    current = findParent(current.id);
+  }
+
+  return "Desktop / " + parts.join(" / ");
+}
+
+/* CREATE FOLDER */
+
+function createFolder() {
+  const name = prompt("Enter the folder name:");
+
+  if (!name || !name.trim()) return;
+
+  const parent = getCurrentFolder();
+
+  if (!parent || parent.type !== "folder") return;
+
+  if (parent.children.some(item =>
+    item.name.toLowerCase() === name.trim().toLowerCase()
+  )) {
+    alert("A file or folder with that name already exists.");
+    return;
+  }
+
+  parent.children.push({
+    id: makeId(),
+    name: name.trim(),
+    type: "folder",
+    children: []
+  });
+
+  saveData();
+  renderAll();
+
+  showStatus("Folder created.");
+}
+
+/* CREATE TEXT FILE */
+
+function createFile() {
+  const name = prompt("Enter the file name:", "New File.txt");
+
+  if (!name || !name.trim()) return;
+
+  const parent = getCurrentFolder();
+
+  if (!parent || parent.type !== "folder") return;
+
+  if (parent.children.some(item =>
+    item.name.toLowerCase() === name.trim().toLowerCase()
+  )) {
+    alert("A file or folder with that name already exists.");
+    return;
+  }
+
+  const newFile = {
+    id: makeId(),
+    name: name.trim(),
+    type: "file",
+    content: ""
+  };
+
+  parent.children.push(newFile);
+
+  saveData();
+  renderAll();
+
+  openEditor(newFile);
+}
+
+/* TEXT EDITOR */
+
+function openEditor(file) {
+  editingId = file.id;
+
+  document.getElementById("editorTitle").textContent =
+    file.name;
+
+  document.getElementById("editorContent").value =
+    file.content || "";
+
+  document.getElementById("editor").style.display = "flex";
+}
+
+function saveEditor() {
+  const file = findItem(editingId);
+
+  if (!file) return;
+
+  file.content =
+    document.getElementById("editorContent").value;
+
+  saveData();
+  closeEditor();
+
+  showStatus("File saved successfully.");
+}
+
+function closeEditor() {
+  document.getElementById("editor").style.display = "none";
+  editingId = null;
+}
+
+/* CONTEXT MENU */
+
+function showContextMenu(x, y, item) {
+  contextTarget = item.id;
+
+  const menu = document.getElementById("contextMenu");
+
+  menu.style.display = "block";
+  menu.style.left = Math.min(x, window.innerWidth - 165) + "px";
+  menu.style.top = Math.min(y, window.innerHeight - 120) + "px";
+}
+
+function hideContextMenu() {
+  document.getElementById("contextMenu").style.display = "none";
+}
+
+document.addEventListener("click", hideContextMenu);
+
+function openSelected() {
+  const item = findItem(contextTarget);
+  hideContextMenu();
+
+  if (item) openItem(item);
+}
+
+/* RENAME */
+
+function renameSelected() {
+  const item = findItem(contextTarget);
+  hideContextMenu();
+
+  if (!item) return;
+
+  const newName = prompt("Enter a new name:", item.name);
+
+  if (!newName || !newName.trim()) return;
+
+  const parent = findParent(item.id);
+
+  if (parent && parent.children.some(other =>
+    other.id !== item.id &&
+    other.name.toLowerCase() === newName.trim().toLowerCase()
+  )) {
+    alert("A file or folder with that name already exists.");
+    return;
+  }
+
+  item.name = newName.trim();
+
+  saveData();
+  renderAll();
+
+  showStatus("Renamed successfully.");
+}
+
+/* DELETE */
+
+function deleteSelected() {
+  const item = findItem(contextTarget);
+  hideContextMenu();
+
+  if (!item) return;
+
+  if (!confirm("Delete " + item.name + "?")) return;
+
+  const parent = findParent(item.id);
+
+  if (!parent) return;
+
+  parent.children = parent.children.filter(
+    child => child.id !== item.id
+  );
+
+  selectedId = null;
+
+  saveData();
+  renderAll();
+
+  showStatus("Item deleted.");
+}
+
+/* RENDER EVERYTHING */
+
+function renderAll() {
+  renderDesktop();
+
+  if (document.getElementById("explorer").style.display === "flex") {
+    renderExplorer();
+  }
+}
+
+/* STATUS MESSAGE */
+
+let statusTimeout;
+
+function showStatus(message) {
+  const status = document.getElementById("status");
+
+  status.textContent = message;
+  status.style.opacity = "1";
+
+  clearTimeout(statusTimeout);
+
+  statusTimeout = setTimeout(() => {
+    status.style.opacity = "0";
+  }, 2500);
+}
+
+/* DRAG WINDOW */
+
+const explorer = document.getElementById("explorer");
+const header = document.getElementById("windowHeader");
+
+let isMovingWindow = false;
+let offsetX = 0;
+let offsetY = 0;
+
+header.addEventListener("mousedown", event => {
+  if (event.target.tagName === "BUTTON") return;
+
+  isMovingWindow = true;
+
+  const rect = explorer.getBoundingClientRect();
+
+  offsetX = event.clientX - rect.left;
+  offsetY = event.clientY - rect.top;
+
+  explorer.style.transform = "none";
+});
+
+document.addEventListener("mousemove", event => {
+  if (!isMovingWindow) return;
+
+  explorer.style.left =
+    Math.max(0, Math.min(
+      window.innerWidth - explorer.offsetWidth,
+      event.clientX - offsetX
+    )) + "px";
+
+  explorer.style.top =
+    Math.max(0, Math.min(
+      window.innerHeight - explorer.offsetHeight - 48,
+      event.clientY - offsetY
+    )) + "px";
+});
+
+document.addEventListener("mouseup", () => {
+  isMovingWindow = false;
+});
+
+/* CLOCK */
+
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+/* INITIALIZE */
+
+renderAll();
+
+</script>
+
+</body>
+</html>

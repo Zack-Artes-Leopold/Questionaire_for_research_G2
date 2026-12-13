@@ -1,0 +1,543 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File Organization System - Main Testing Page</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+/* HEADER */
+
+header {
+  background: linear-gradient(135deg, #172554, #2563eb);
+  color: white;
+  padding: 35px 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+header p {
+  color: #dbeafe;
+  line-height: 1.6;
+  max-width: 700px;
+  margin: 12px auto 0;
+}
+
+/* NAVIGATION */
+
+nav {
+  background: #172554;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+nav a:hover {
+  background: #334e9a;
+}
+
+/* MAIN */
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 30px 20px;
+}
+
+.section-title {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.section-title h2 {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.section-title p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+/* SYSTEM CARDS */
+
+.system-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0,0,0,.04);
+  display: flex;
+  flex-direction: column;
+}
+
+.card-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.card h3 {
+  margin: 0 0 10px;
+}
+
+.card p {
+  color: #64748b;
+  line-height: 1.6;
+  font-size: 14px;
+  flex: 1;
+}
+
+.card button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+.card button:hover {
+  background: #1d4ed8;
+}
+
+/* QUESTIONNAIRE */
+
+.questionnaire {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-top: 40px;
+  border: 1px solid #e2e8f0;
+}
+
+.questionnaire h2 {
+  text-align: center;
+}
+
+.questionnaire p {
+  color: #64748b;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.quiz-button {
+  display: block;
+  width: 100%;
+  max-width: 350px;
+  margin: 20px auto 0;
+  padding: 13px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* COMPARISON */
+
+.comparison {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-top: 30px;
+  border: 1px solid #e2e8f0;
+}
+
+.comparison h2 {
+  text-align: center;
+}
+
+.comparison p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.comparison label {
+  display: block;
+  margin: 17px 0 7px;
+  font-weight: bold;
+}
+
+.comparison input,
+.comparison textarea,
+.comparison select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.comparison textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.rating-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.rating-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.rating-box label {
+  margin-top: 5px;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 7px;
+  background: #16a34a;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.result-message {
+  display: none;
+  background: #dcfce7;
+  color: #166534;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+/* FOOTER */
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media(max-width: 550px) {
+  header h1 {
+    font-size: 24px;
+  }
+
+  .rating-group {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>File Organization System</h1>
+
+  <p>
+    Welcome to the testing environment. Explore and compare
+    two different file organization systems: Folder-Based
+    Sorting and Tag-Based Sorting.
+  </p>
+</header>
+
+<nav>
+  <a href="#home">Home</a>
+  <a href="#systems">Organization Systems</a>
+  <a href="#questionnaire">Questionnaire</a>
+  <a href="#comparison">System Evaluation</a>
+</nav>
+
+<main id="home">
+
+  <!-- INTRODUCTION -->
+
+  <section class="section-title">
+    <h2>Choose a System to Explore</h2>
+
+    <p>
+      Try both file organization systems before answering
+      the questionnaire. Evaluate their ease of use,
+      organization, and overall experience.
+    </p>
+  </section>
+
+  <!-- SYSTEM CARDS -->
+
+  <section id="systems" class="system-grid">
+
+    <div class="card">
+
+      <div class="card-icon">📁</div>
+
+      <h3>Folder-Based Organization</h3>
+
+      <p>
+        Organize files by creating folders and placing
+        related files inside them. Navigate through
+        folders to find and manage your files.
+      </p>
+
+      <button onclick="openSystem('desktop.html')">
+        Open Folder-Based Desktop
+      </button>
+
+    </div>
+
+    <div class="card">
+
+      <div class="card-icon">🏷️</div>
+
+      <h3>Tag-Based Organization</h3>
+
+      <p>
+        Organize files by assigning multiple tags.
+        Search and filter files according to their
+        categories without moving them into folders.
+      </p>
+
+      <button onclick="openSystem('tag-desktop.html')">
+        Open Tag-Based Desktop
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- QUESTIONNAIRE -->
+
+  <section id="questionnaire" class="questionnaire">
+
+    <h2>📝 Questionnaire</h2>
+
+    <p>
+      After exploring both systems, complete the two
+      questionnaires to submit your assessment results.
+    </p>
+
+    <button class="quiz-button"
+      onclick="openSystem('questionnaires.html')">
+      Start Questionnaire
+    </button>
+
+    <p style="font-size:12px;margin-top:12px;">
+      Complete Quiz 1 and Quiz 2 to view your combined results.
+    </p>
+
+  </section>
+
+  <!-- COMPARISON FORM -->
+
+  <section id="comparison" class="comparison">
+
+    <h2>⭐ System Evaluation</h2>
+
+    <p>
+      After testing both systems, provide your evaluation.
+      Rate each system based on your experience.
+    </p>
+
+    <form id="evaluationForm">
+
+      <label for="participant">Participant Code</label>
+      <input
+        type="text"
+        id="participant"
+        placeholder="Enter your participant code"
+        required
+      >
+
+      <div class="rating-group">
+
+        <div class="rating-box">
+
+          <h3>📁 Folder-Based System</h3>
+
+          <label for="folderEase">
+            Ease of Use (1-5)
+          </label>
+
+          <select id="folderEase" required>
+            <option value="">Select rating</option>
+            <option value="1">1 - Very Difficult</option>
+            <option value="2">2 - Difficult</option>
+            <option value="3">3 - Average</option>
+            <option value="4">4 - Easy</option>
+            <option value="5">5 - Very Easy</option>
+          </select>
+
+          <label for="folderOrg">
+            Organization (1-5)
+          </label>
+
+          <select id="folderOrg" required>
+            <option value="">Select rating</option>
+            <option value="1">1 - Very Poor</option>
+            <option value="2">2 - Poor</option>
+            <option value="3">3 - Average</option>
+            <option value="4">4 - Good</option>
+            <option value="5">5 - Excellent</option>
+          </select>
+
+        </div>
+
+        <div class="rating-box">
+
+          <h3>🏷️ Tag-Based System</h3>
+
+          <label for="tagEase">
+            Ease of Use (1-5)
+          </label>
+
+          <select id="tagEase" required>
+            <option value="">Select rating</option>
+            <option value="1">1 - Very Difficult</option>
+            <option value="2">2 - Difficult</option>
+            <option value="3">3 - Average</option>
+            <option value="4">4 - Easy</option>
+            <option value="5">5 - Very Easy</option>
+          </select>
+
+          <label for="tagOrg">
+            Organization (1-5)
+          </label>
+
+          <select id="tagOrg" required>
+            <option value="">Select rating</option>
+            <option value="1">1 - Very Poor</option>
+            <option value="2">2 - Poor</option>
+            <option value="3">3 - Average</option>
+            <option value="4">4 - Good</option>
+            <option value="5">5 - Excellent</option>
+          </select>
+
+        </div>
+
+      </div>
+
+      <label for="preferred">
+        Which system did you find easier to use?
+      </label>
+
+      <select id="preferred" required>
+        <option value="">Select your preference</option>
+        <option value="Folder-Based">Folder-Based System</option>
+        <option value="Tag-Based">Tag-Based System</option>
+        <option value="Both">Both were equally easy</option>
+      </select>
+
+      <label for="feedback">
+        Additional Comments or Suggestions
+      </label>
+
+      <textarea
+        id="feedback"
+        placeholder="Share your experience with both systems..."
+      ></textarea>
+
+      <button type="submit" class="submit-button">
+        Submit Evaluation
+      </button>
+
+    </form>
+
+    <div class="result-message" id="successMessage">
+      Your evaluation has been saved in this browser.
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  <p>File Organization System Testing Environment</p>
+  <p>Folder-Based Sorting vs. Tag-Based Sorting</p>
+</footer>
+
+<script>
+
+/* OPEN SYSTEMS */
+
+function openSystem(page) {
+  window.location.href = page;
+}
+
+/* SAVE EVALUATION */
+
+const form = document.getElementById("evaluationForm");
+
+form.addEventListener("submit", function(event) {
+
+  event.preventDefault();
+
+  const evaluation = {
+    participant: document.getElementById("participant").value,
+    folderEase: Number(document.getElementById("folderEase").value),
+    folderOrg: Number(document.getElementById("folderOrg").value),
+    tagEase: Number(document.getElementById("tagEase").value),
+    tagOrg: Number(document.getElementById("tagOrg").value),
+    preferred: document.getElementById("preferred").value,
+    feedback: document.getElementById("feedback").value,
+    submittedAt: new Date().toISOString()
+  };
+
+  const evaluations = JSON.parse(
+    localStorage.getItem("systemEvaluations") || "[]"
+  );
+
+  evaluations.push(evaluation);
+
+  localStorage.setItem(
+    "systemEvaluations",
+    JSON.stringify(evaluations)
+  );
+
+  form.reset();
+  window.location.href = "feedback.html";
+
+});
+
+</script>
+
+</body>
+</html>
+

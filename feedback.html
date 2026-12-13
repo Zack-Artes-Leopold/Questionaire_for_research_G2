@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback Results</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f1f5f9;color:#1e293b}
+header{background:linear-gradient(135deg,#172554,#2563eb);color:white;padding:30px 20px;text-align:center}
+main{max-width:1100px;margin:auto;padding:24px 18px}.panel{background:white;padding:22px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:20px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.stat{background:#eff6ff;padding:15px;border-radius:8px}
+.stat strong{display:block;font-size:24px;color:#1d4ed8;margin-top:6px}.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}th,td{padding:11px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}th{background:#eff6ff}
+button,.link{display:inline-block;padding:11px 15px;border:0;border-radius:7px;background:#2563eb;color:white;font-weight:bold;cursor:pointer;text-decoration:none;margin:5px}
+.danger{background:#b91c1c}.muted{color:#64748b}.empty{padding:22px;text-align:center;background:#f8fafc;border-radius:8px}
+@media print{.no-print{display:none}body{background:white}}
+</style></head><body>
+<header><h1>Submitted Feedback</h1><p>Folder-Based vs. Tag-Based Organization</p></header>
+<main>
+<section class="panel"><h2>Feedback Summary</h2><div class="summary">
+<div class="stat">Total submissions<strong id="totalCount">0</strong></div>
+<div class="stat">Folder-based average<strong id="folderAverage">—</strong></div>
+<div class="stat">Tag-based average<strong id="tagAverage">—</strong></div></div></section>
+<section class="panel"><h2>Participant Responses</h2>
+<p class="muted">Entries are stored in this browser only; they are not automatically uploaded to a server.</p>
+<div id="feedbackContent"></div></section>
+<div class="no-print"><button onclick="window.print()">Print Feedback</button>
+<button onclick="downloadFeedback()">Download Feedback (JSON)</button><a class="link" href="index.html">Return to Main Page</a>
+<button class="danger" onclick="clearFeedback()">Clear Saved Feedback</button></div></main>
+<script>
+const KEY="systemEvaluations";
+function loadFeedback(){
+ let entries=[];try{entries=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(entries))entries=[]}catch(e){entries=[]}
+ document.getElementById("totalCount").textContent=entries.length;
+ if(entries.length){
+  let f=entries.reduce((s,x)=>s+Number(x.folderEase||0)+Number(x.folderOrg||0),0)/(entries.length*2);
+  let t=entries.reduce((s,x)=>s+Number(x.tagEase||0)+Number(x.tagOrg||0),0)/(entries.length*2);
+  document.getElementById("folderAverage").textContent=f.toFixed(2)+" / 5";
+  document.getElementById("tagAverage").textContent=t.toFixed(2)+" / 5";
+ }
+ const box=document.getElementById("feedbackContent");
+ if(!entries.length){box.innerHTML='<div class="empty">No feedback has been submitted in this browser yet.</div>';return}
+ const table=document.createElement("table"),head=document.createElement("thead"),body=document.createElement("tbody");
+ head.innerHTML="<tr><th>#</th><th>Participant Code</th><th>Folder Ease</th><th>Folder Organization</th><th>Tag Ease</th><th>Tag Organization</th><th>Preferred System</th><th>Comments</th><th>Submitted</th></tr>";
+ table.appendChild(head);
+ entries.forEach((e,i)=>{const row=document.createElement("tr");
+ [i+1,e.participant||"",e.folderEase??"",e.folderOrg??"",e.tagEase??"",e.tagOrg??"",e.preferred||"",e.feedback||"",e.submittedAt?new Date(e.submittedAt).toLocaleString():""].forEach(v=>{const c=document.createElement("td");c.textContent=String(v);row.appendChild(c)});
+ body.appendChild(row)});table.appendChild(body);box.innerHTML="";const wrap=document.createElement("div");wrap.className="table-wrap";wrap.appendChild(table);box.appendChild(wrap);
+}
+function downloadFeedback(){const data=JSON.parse(localStorage.getItem(KEY)||"[]");const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="feedback.json";a.click();URL.revokeObjectURL(url)}
+function clearFeedback(){if(!confirm("Clear all feedback saved in this browser?"))return;localStorage.removeItem(KEY);loadFeedback()}
+loadFeedback();
+</script></body></html>
